@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Link {
+  id          Int       @id @default(autoincrement())
+  alias       String?   @unique
+  slug        String    @unique
+  targetUrl   String
+  clicksTotal Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastHitAt   DateTime?
+  clicks      Click[]
+}
+
+model Click {
+  id        Int      @id @default(autoincrement())
+  link      Link     @relation(fields: [linkId], references: [id])
+  linkId    Int
+  createdAt DateTime @default(now())
+  ip        String?
+  userAgent String?
+  referrer  String?
+}
